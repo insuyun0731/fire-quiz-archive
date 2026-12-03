@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소방기술사 미디어 아카이브</title>
+<meta name="description" content="소방기술사 AI 스터디의 오래된 라디오 MP3와 웹툰 이미지를 보관하는 무료 아카이브입니다.">
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --line:#262b36; --txt:#e8eaf0; --dim:#9aa3b2;
+    --accent:#ff7a45; --accent2:#4a9eff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f7f9; --panel:#fff; --line:#e3e6ec; --txt:#1c1f26; --dim:#5c6472; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    line-height:1.65;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 64px}
+  header h1{font-size:1.45rem;margin:0 0 6px;letter-spacing:-.02em}
+  header p{margin:0;color:var(--dim);font-size:.95rem}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+  .card h2{font-size:1rem;margin:0 0 10px}
+  .card p{margin:.4em 0;color:var(--dim);font-size:.92rem}
+  a{color:var(--accent2);text-decoration:none;border-bottom:1px solid rgba(74,158,255,.35)}
+  a:hover{border-bottom-color:currentColor}
+  .btn{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:10px;
+    background:var(--accent);color:#fff;border:0;font-weight:600;font-size:.92rem}
+  .btn:hover{background:#ff6a2f}
+  code{background:rgba(127,127,127,.15);padding:1px 6px;border-radius:5px;font-size:.85em}
+  ul.list{list-style:none;padding:0;margin:0}
+  ul.list li{padding:11px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
+  ul.list li:first-child{border-top:0}
+  .tag{flex:0 0 auto;font-size:.72rem;border:1px solid var(--line);border-radius:999px;
+    padding:1px 8px;color:var(--dim)}
+  .meta{margin-left:auto;color:var(--dim);font-size:.8rem;white-space:nowrap}
+  .empty{color:var(--dim);font-size:.92rem}
+  footer{margin-top:34px;color:var(--dim);font-size:.8rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🗄️ 소방기술사 미디어 아카이브</h1>
+    <p>공부 사이트에 올렸던 라디오 MP3와 웹툰 이미지 가운데 오래된 것을 옮겨 두는 무료 보관소입니다.</p>
+  </header>
+
+  <div class="card">
+    <h2>무엇이 있나요</h2>
+    <p>· <strong>라디오</strong> — <code>audio/YYYY-MM-DD.mp3</code> (회차별 아침 라디오)</p>
+    <p>· <strong>웹툰</strong> — <code>images/webtoon/YYYY-MM-DD/panel/cNN.jpg</code></p>
+    <p>원본 사이트는 용량과 로딩을 줄이려고 최근 것만 남기고, 지난 것은 이곳 주소로 연결됩니다.</p>
+    <a class="btn" href="https://insuyun0731.github.io/fire-quiz/">공부 사이트로 가기 →</a>
+  </div>
+
+  <div class="card">
+    <h2>보관 목록</h2>
+    <ul class="list" id="list"><li class="empty">목록을 불러오는 중…</li></ul>
+    <p id="updated" class="empty" style="margin-top:12px"></p>
+  </div>
+
+  <div class="card">
+    <h2>주소 규칙</h2>
+    <p>파일 경로가 그대로 URL이 됩니다. 예: <a href="audio/fire-pe-radio-ep01.mp3">audio/fire-pe-radio-ep01.mp3</a></p>
+    <p>원본 사이트 HTML에서는 같은 경로 앞에 <code>https://insuyun0731.github.io/fire-quiz-archive/</code>가 붙습니다.</p>
+  </div>
+
+  <footer>GitHub Pages · 무료 공개 보관소 · insuyun0731/fire-quiz-archive</footer>
+</div>
+<script>
+(async function(){
+  const list = document.getElementById('list');
+  const updated = document.getElementById('updated');
+  const fmtBytes = b => b >= 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(b/1024))+' KB';
+  const typeName = t => t === 'audio' ? '🎧 라디오' : t === 'webtoon' ? '🖼 웹툰' : t;
+  try{
+    const res = await fetch('manifest.json', {cache:'no-cache'});
+    if(!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const items = (data.items || []).slice().sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+    if(!items.length){ list.innerHTML = '<li class="empty">아직 옮겨 둔 자료가 없습니다.</li>'; return; }
+    list.innerHTML = items.map(it => {
+      const href = it.type === 'webtoon' ? it.path.replace(/\/?$/,'/index.html') : it.path;
+      const extra = it.type === 'webtoon' && it.files ? it.files + '컷 ' : '';
+      return '<li><span class="tag">'+typeName(it.type)+'</span>'
+        + '<a href="'+href+'">'+(it.title || it.path)+'</a>'
+        + '<span class="meta">'+extra+(it.bytes ? fmtBytes(it.bytes) : '')+'</span></li>';
+    }).join('');
+    if(data.updated) updated.textContent = '최근 갱신 ' + data.updated.replace('T',' ').slice(0,16);
+  }catch(e){
+    list.innerHTML = '<li class="empty">목록(manifest.json)이 아직 없습니다. 자료가 옮겨지면 자동으로 나타납니다.</li>';
+  }
+})();
+</script>
+</body>
+</html>
